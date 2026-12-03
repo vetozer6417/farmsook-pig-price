@@ -34,6 +34,7 @@
     <div class="controls">
       <div class="group"><span class="lbl">ภาค / Region</span><div id="regions" class="chips"></div></div>
       <div class="group"><label class="toggle"><input type="checkbox" id="band"> ช่วงราคา min–max</label>
+        <label class="toggle"><input type="checkbox" id="fc" checked> พยากรณ์ 12 เดือน (แถบช่วงราคาลง–ขึ้น แสดงเมื่อเลือก ≤2 ภาค)</label>
         <label class="toggle"><input type="checkbox" id="ref" checked> ราคาอ้างอิง (BKK / รถใหญ่)</label></div>
     </div>
     <div class="controls">
@@ -43,7 +44,17 @@
     </div>
     <div id="chart-main" class="chart tall"></div>
     <p class="note">Shaded: <span class="sw freeze"></span> ตรึงราคา 100 บาท/กก. (May–Nov 2565, no regional prices) ·
-      <span class="sw bkk"></span> only a Bangkok reference price published (Jan–May 2569). Hover the markers below the lines for event details.</p>
+      <span class="sw bkk"></span> only a Bangkok reference price published (Jan–May 2569). เส้นประหลังเส้น Today คือราคาคาดการณ์ แถบสีอ่อนคือช่วงกรณีราคาลง–ขึ้น Hover the markers below the lines for event details.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>พยากรณ์ 12 เดือน · 12-month forecast</h2><div class="seg regseg" id="fcregion"></div></div>
+    <div id="fcbox"></div>
+  </section>
+
+  <section class="card" id="howto">
+    <div class="card-head"><h2>พยากรณ์ทำงานอย่างไร · How the forecast works</h2><span class="muted">ตัวเลขจริงของภาคที่เลือกด้านบน</span></div>
+    <div id="xbox"></div>
   </section>
 
   <div class="grid2">
@@ -57,7 +68,7 @@
       <div class="card-head"><h2>รายปี · Year overlay</h2>
         <select id="yregion"></select></div>
       <div id="chart-years" class="chart"></div>
-      <p class="note">One line per year for the selected region. Click legend items to hide or show years.</p>
+      <p class="note">One line per year for the selected region; the black dashed line is the forecast. Click legend items to hide or show years.</p>
     </section>
   </div>
 
