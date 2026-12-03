@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ราคาสุกรขุนรายภาค · Thai live-pig prices by region</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/vendor/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script src="assets/vendor/papaparse-5.4.1.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>ราคาสุกรขุนหน้าฟาร์ม รายภาค</h1>
+      <p class="sub">Thai live-pig farm-gate prices by region, weekly 2561–2569 (2018–2026) · บาท/กก.</p>
+    </div>
+    <div class="asof" id="asof">Data as of …</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>ราคาสุกรขุนรายสัปดาห์ · Weekly price</h2>
+      <div class="seg" id="range">
+        <button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="0" class="on">All</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="group"><span class="lbl">ภาค / Region</span><div id="regions" class="chips"></div></div>
+      <div class="group"><label class="toggle"><input type="checkbox" id="band"> ช่วงราคา min–max</label>
+        <label class="toggle"><input type="checkbox" id="ref" checked> ราคาอ้างอิง (BKK / รถใหญ่)</label></div>
+    </div>
+    <div class="controls">
+      <div class="group"><span class="lbl">เหตุการณ์ / Events</span><div id="types" class="chips"></div></div>
+      <div class="group"><span class="lbl">ความรุนแรง ≥</span>
+        <select id="sev"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+    </div>
+    <div id="chart-main" class="chart tall"></div>
+    <p class="note">Shaded: <span class="sw freeze"></span> ตรึงราคา 100 บาท/กก. (May–Nov 2565, no regional prices) ·
+      <span class="sw bkk"></span> only a Bangkok reference price published (Jan–May 2569). Hover the markers below the lines for event details.</p>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head"><h2>ฤดูกาล · Seasonality by month</h2>
+        <div class="seg" id="seasmode"><button data-m="abs" class="on">บาท/กก.</button><button data-m="pct">% vs year avg</button></div></div>
+      <div id="chart-season" class="chart"></div>
+      <p class="note">Average of weekly mid prices by calendar month, 2561–2569. The price-freeze months of 2565 are excluded.</p>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>รายปี · Year overlay</h2>
+        <select id="yregion"></select></div>
+      <div id="chart-years" class="chart"></div>
+      <p class="note">One line per year for the selected region. Click legend items to hide or show years.</p>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head"><h2>ราคาลูกสุกร · Piglet price</h2><span class="muted">บาท/ตัว (~16 kg, CPF reference)</span></div>
+      <div id="chart-piglet" class="chart"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>ปฏิทิน 12 เดือนข้างหน้า · Next 12 months</h2><span class="muted">pork-demand days</span></div>
+      <div id="upcoming" class="upcoming"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h2>เหตุการณ์ · Event log</h2><span class="muted" id="evcount"></span></div>
+    <div class="controls">
+      <input type="search" id="q" placeholder="ค้นหา เช่น ASF, หมูเถื่อน, ข้าวโพด …">
+      <select id="yfilter"><option value="">ทุกปี / all years</option></select>
+      <select id="srcfilter"><option value="">ทุกแหล่ง / all sources</option><option value="price_post">weekly price post</option><option value="news">disease news</option><option value="computed">festival (computed)</option><option value="manual">manual</option></select>
+    </div>
+    <div class="tablewrap"><table id="evtable"><thead><tr><th>วันที่</th><th>ประเภท</th><th>โรค</th><th>ภาค</th><th>ระดับ</th><th>ผลต่อราคา</th><th>สรุป</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card about">
+    <h2>About the data</h2>
+    <ul>
+      <li><b>Prices</b>: weekly announcements by the Swine Raisers Association of Thailand (สมาคมผู้เลี้ยงสุกรแห่งชาติ), swinethailand.com, 443 posts from 1 Jan 2561 to the date shown above. Read from the post text and, where a price appeared only in the image, read from the image.
+        The value check: 99.5% of 371 values present in both text and image matched. "ราคายืน" (unchanged) weeks carry the previous price forward.</li>
+      <li><b>2562–mid 2566</b> are "ราคาแนะนำ" (announced/suggested prices); later posts are "รายงานราคา" (reported). Ranges such as 74–76 are shown as their mid point, with the min–max band optional.</li>
+      <li><b>Gaps</b>: no regional prices were published during the May–Nov 2565 freeze, nor in Jan–May 2569, when only a Bangkok reference was given. There are also a few single weeks with "รอราคา".</li>
+      <li><b>Events</b> were extracted automatically from the weekly market commentary and the association's disease-news page, so treat dates and severity as indicative and check the source link. Festival dates are computed (lunar calendar); 2568–2570 dates are checked against myhora.com.</li>
+      <li><b>Downloads</b>: <a href="data/weekly_prices_long.csv">weekly_prices_long.csv</a> · <a href="data/weekly_prices.csv">weekly_prices.csv</a> · <a href="data/events.csv">events.csv</a> · <a href="data/calendar.csv">calendar.csv</a></li>
+      <li>This is a static snapshot and does not update by itself. See <a href="docs/PLAN.md">About this site</a>.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap foot">Prototype for Farmsook · data © original publishers (swinethailand.com, myhora.com)</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

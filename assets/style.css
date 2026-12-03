@@ -1,0 +1,60 @@
+:root{
+  --bg:#f6f5f2; --card:#fff; --ink:#1d2127; --muted:#6b7280; --line:#e6e3dc; --accent:#b4532a;
+  --freeze:rgba(180,83,42,.10); --bkk:rgba(66,99,235,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Thai",-apple-system,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{background:#1d2127;color:#fff;padding:22px 0 20px}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font-size:24px;margin:0;font-weight:600}
+.sub{margin:2px 0 0;color:#c9ccd1}
+.asof{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:8px;font-size:13px}
+h2{font-size:16px;margin:0;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:4px solid var(--c,#999)}
+.kpi .k{color:var(--muted);font-size:12.5px}
+.kpi .v{font-size:24px;font-weight:600;margin-top:2px}
+.kpi .d{font-size:12.5px}
+.up{color:#1a7f37}.down{color:#c62828}.flat{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:6px 0}
+.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lbl{color:var(--muted);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chip.off{opacity:.4}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.toggle{font-size:13px;display:flex;align-items:center;gap:5px;cursor:pointer}
+select,input[type=search]{font:inherit;font-size:13.5px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=search]{min-width:260px;flex:1}
+.chart{width:100%;height:340px}
+.chart.tall{height:560px}
+.note{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:middle;margin:0 3px}
+.sw.freeze{background:var(--freeze);border:1px solid rgba(180,83,42,.4)}
+.sw.bkk{background:var(--bkk);border:1px solid rgba(66,99,235,.4)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2 .card{margin-bottom:18px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.chart.tall{height:460px}}
+.muted{color:var(--muted);font-size:13px}
+.upcoming{max-height:340px;overflow:auto;font-size:13.5px}
+.upcoming .row{display:grid;grid-template-columns:92px 1fr auto;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.upcoming .m{color:var(--muted)}
+.tag{font-size:11.5px;padding:1px 8px;border-radius:999px;white-space:nowrap;align-self:center}
+.tag.major{background:#fde8dc;color:#9a3b14}.tag.down{background:#e3ecfd;color:#2445a8}.tag.minor{background:#eee;color:#555}
+.tablewrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:#faf9f6;text-align:left;font-weight:600;color:#444;padding:7px 9px;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0eee9;vertical-align:top}
+td.nowrap{white-space:nowrap}
+.sev{display:inline-block;min-width:18px;text-align:center;border-radius:4px;font-weight:600}
+.sev3{background:#fbd5d5}.sev2{background:#fde9c7}.sev1{background:#eee}
+.about ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.about li{margin:4px 0}
+a{color:var(--accent)}
+.foot{color:var(--muted);font-size:12px;padding:6px 20px 30px}
