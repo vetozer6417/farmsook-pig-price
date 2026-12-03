@@ -21,10 +21,10 @@ const FREEZE_EXCL = (d) => d >= "2022-05-01" && d <= "2022-11-30";
 
 const state = {
   regions: new Set(REGIONS.map((r) => r.key)),
-  types: new Set(["disease", "policy", "trade", "cost", "festival"]),
+  types: new Set(Object.keys(TYPES)),
   sev: 2, band: false, ref: true, years: 0, seasMode: "abs",
 };
-let W = [], EV = [], CAL = [], META = {};
+let W = [], EV = [], CAL = [], META = {}, ready = false;
 
 const load = (f) => new Promise((res, rej) =>
   Papa.parse(`data/${f}`, { download: true, header: true, skipEmptyLines: true, complete: (r) => res(r.data), error: rej }));
@@ -37,27 +37,47 @@ async function main() {
   META = await fetch("data/meta.json").then((r) => r.json()).catch(() => ({}));
   document.getElementById("asof").textContent = `Data as of ${META.data_as_of || W[W.length - 1].date} · static snapshot`;
   EV.forEach((e) => (e.severity = +e.severity || 1));
-  buildControls(); kpis(); drawMain(); drawSeason(); drawYears(); drawPiglet(); upcoming(); buildTable();
+  buildControls(); kpis(); drawMain(); drawSeason(); drawYears(); drawPiglet(); upcoming(); buildTable(); ready = true;
 }
 
 /* ---------- controls ---------- */
-function chip(label, color, on, onClick) {
-  const b = document.createElement("button");
-  b.className = "chip" + (on ? "" : " off");
-  b.style.setProperty("--c", color);
-  b.innerHTML = `<span class="dot"></span>${label}`;
-  b.onclick = () => { b.classList.toggle("off"); onClick(!b.classList.contains("off")); };
-  return b;
+/* Chip filter: nothing picked = show all. Click = pick only that one, click more = add, click a picked one = remove. */
+function chipGroup(boxId, items, onChange) {
+  const box = document.getElementById(boxId);
+  const picked = new Set();
+  const all = items.map((i) => i.key);
+  const btns = items.map((it) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.style.setProperty("--c", it.color);
+    b.innerHTML = `<span class="dot"></span>${it.label}`;
+    b.onclick = () => { picked.has(it.key) ? picked.delete(it.key) : picked.add(it.key); apply(); };
+    box.appendChild(b); return b;
+  });
+  const reset = document.createElement("button");
+  reset.className = "reset"; reset.textContent = "↺ รีเซ็ต / Reset";
+  box.appendChild(reset);
+  function apply(fromReset) {
+    btns.forEach((b, i) => {
+      const on = picked.has(items[i].key);
+      b.classList.toggle("sel", on);
+      b.classList.toggle("off", picked.size > 0 && !on);
+      b.setAttribute("aria-pressed", on);
+    });
+    reset.disabled = picked.size === 0 && !fromReset;
+    onChange(new Set(picked.size ? picked : all), !!fromReset);
+  }
+  reset.onclick = () => { picked.clear(); apply(true); reset.disabled = true; };
+  apply();
 }
 function buildControls() {
-  const rg = document.getElementById("regions");
-  REGIONS.forEach((r) => rg.appendChild(chip(`${r.th} <span class="muted">${r.en}</span>`, r.color, true, (on) => {
-    on ? state.regions.add(r.key) : state.regions.delete(r.key); drawMain(); drawSeason();
-  })));
-  const tg = document.getElementById("types");
-  Object.entries(TYPES).forEach(([k, t]) => tg.appendChild(chip(t.th, t.color, state.types.has(k), (on) => {
-    on ? state.types.add(k) : state.types.delete(k); drawMain(); buildTable();
-  })));
+  chipGroup("regions", REGIONS.map((r) => ({ key: r.key, color: r.color, label: `${r.th} <span class="muted">${r.en}</span>` })),
+    (set) => { state.regions = set; if (ready) { drawMain(); drawSeason(); } });
+  chipGroup("types", Object.entries(TYPES).map(([k, t]) => ({ key: k, color: t.color, label: t.th })),
+    (set, fromReset) => {
+      state.types = set;
+      if (fromReset) { state.sev = 2; document.getElementById("sev").value = "2"; }
+      if (ready) { drawMain(); buildTable(); }
+    });
   document.getElementById("sev").onchange = (e) => { state.sev = +e.target.value; drawMain(); };
   document.getElementById("band").onchange = (e) => { state.band = e.target.checked; drawMain(); };
   document.getElementById("ref").onchange = (e) => { state.ref = e.target.checked; drawMain(); };
